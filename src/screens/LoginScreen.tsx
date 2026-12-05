@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import { Fonts } from '../styles/fonts'
 import LinearGradient from 'react-native-linear-gradient'
@@ -11,29 +11,55 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faGoogle } from '@fortawesome/free-brands-svg-icons';
 
 
-const LoginScreen = () => {
+const LoginScreen = ({navigation}:any) => {
 
   //states
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
 
 
   //functions 
 
-  const handleLogin = async(email: string, password: string) => {
+  const handleLogin = async (email: string, password: string) => {
 
-    const firebase = authServices.signUp(email.trim(), password.trim())
-    postRequest(`${API_URL}api/v1/auth/userRegistration`, {email: (await firebase).user.email, fid:(await firebase).user.uid})
+    try {
+      setLoading(true)
+      const firebase = authServices.signUp(email.trim(), password.trim())
+      postRequest(`${API_URL}api/v1/auth/userRegistration`, { email: (await firebase).user.email, fid: (await firebase).user.uid })
+    } catch (error) {
+      throw error
+    } finally {
+      setLoading(!loading)
+      navigation.replace('HomeScreen')
+    }
 
   }
 
 
   const handleGoogleSignIn = async () => {
 
-    const firebase = authServices.continueWithGoogle()
+    try {
 
-    postRequest(`${API_URL}api/v1/auth/userGoogleSignIn`, { token: (await firebase).token })
+      setLoading(true)
+      const firebase = authServices.continueWithGoogle()
+      postRequest(`${API_URL}api/v1/auth/userGoogleSignIn`, { token: (await firebase).token })
+      
+    } catch (error) {
+      throw error
+    } finally {
+      setLoading(!loading)
+      navigation.replace('HomeScreen')
+    }
 
+  }
+
+  if (loading) {
+    return (
+      <View style={{flex:1, alignItems:'center', justifyContent:'center'}}>
+        <ActivityIndicator size={'large'} color={'#5a677b'}/>
+      </View>
+    )
   }
 
   return (
@@ -47,7 +73,7 @@ const LoginScreen = () => {
       locations={[0, 0.35, 0.75, 1]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingTop: '4%', paddingBottom:'4%' }}
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly', paddingTop: '4%', paddingBottom: '4%' }}
     >
 
       <View style={styles.bubble} />
@@ -66,23 +92,23 @@ const LoginScreen = () => {
       <View style={styles.container}>
         <View style={styles.subContainer}>
           <Mail size={30} color={'#666'} />
-          <TextInput placeholder='Email' placeholderTextColor={'#000000'} 
-          onChangeText={(text) => setEmail(text)}
-          style={styles.inputText}></TextInput>
+          <TextInput placeholder='Email' placeholderTextColor={'#000000'}
+            onChangeText={(text) => setEmail(text)}
+            style={styles.inputText}></TextInput>
         </View>
         <View style={styles.subContainer}>
           <Lock size={30} color={'#666'} />
-          <TextInput placeholder='password' placeholderTextColor={'#000000'} 
-          onChangeText={(text) => setPassword(text)}
-          secureTextEntry 
-          style={styles.inputText}></TextInput>
+          <TextInput placeholder='password' placeholderTextColor={'#000000'}
+            onChangeText={(text) => setPassword(text)}
+            secureTextEntry
+            style={styles.inputText}></TextInput>
         </View>
       </View>
 
       <TouchableOpacity style={styles.loginBtn}
-      onPress={() => handleLogin(email, password)}
+        onPress={() => handleLogin(email, password)}
       >
-        <Text style={{color:'#ffffff', fontFamily: Fonts.semiBold, fontSize:24}}>Login</Text>
+        <Text style={{ color: '#ffffff', fontFamily: Fonts.semiBold, fontSize: 24 }}>Login</Text>
       </TouchableOpacity>
 
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -153,11 +179,11 @@ const styles = StyleSheet.create({
     width: '90%',
     height: '25%',
     alignItems: 'center',
-    backgroundColor:'#ffffff',
+    backgroundColor: '#ffffff',
     flexDirection: 'row',
     borderRadius: 30,
     paddingLeft: '3%',
-    borderWidth:2,
+    borderWidth: 2,
     borderColor: '#b3aaaa',
   },
   inputText: {
@@ -165,24 +191,24 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.regular
   },
   iconBox: {
-    width:'20%',
-    height:'8%',
+    width: '20%',
+    height: '8%',
     borderRadius: 20,
-    backgroundColor:'#f3efef',
-    alignItems:'center',
-    justifyContent:'center',
-    borderWidth:2,
+    backgroundColor: '#f3efef',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
     borderColor: '#b3aaaa',
   },
   loginBtn: {
     width: '80%',
     height: '8%',
     backgroundColor: '#67a1f3',
-    alignItems:'center',
-    justifyContent:'center',
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 30,
     borderWidth: 2,
-    borderColor:'#bce0ec'
+    borderColor: '#bce0ec'
   },
-  
+
 })
